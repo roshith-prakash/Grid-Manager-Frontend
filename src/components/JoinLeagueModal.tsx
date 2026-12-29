@@ -36,10 +36,11 @@ const JoinLeagueModal = ({
         navigate(`/leagues/${leagueId.trim()}`);
         onClose();
       }
-    } catch (err: any) {
-      setError(
-        err?.response?.data?.data || "Could not find a league with that ID."
-      );
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { data?: string } } })?.response?.data
+          ?.data || "Could not find a league with that ID.";
+      setError(message);
     } finally {
       setIsLoading(false);
     }

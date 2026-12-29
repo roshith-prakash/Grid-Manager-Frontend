@@ -10,19 +10,22 @@ import { UserProvider } from "./context/UserContext.tsx";
 import { NextRaceProvider } from "./context/NextRaceContext.tsx";
 import { ErrorBoundary } from "./components";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {/* Allows for DarkMode usage */}
     <DarkModeProvider>
-      {/* Adds tanstack query */}
       <QueryClientProvider client={queryClient}>
-        {/* Providing auth context to children */}
         <AuthProvider>
-          {/* Providing Db user data to children */}
           <UserProvider>
-            {/* Provides next race data to all components */}
             <NextRaceProvider>
               <ErrorBoundary>
                 <Toaster />

@@ -310,8 +310,8 @@ const Profile = () => {
               <div className="relative bg-white dark:bg-[#151515] p-1.5 rounded-full">
                 <Avatar
                   className="h-32 w-32 md:h-40 md:w-40 !text-5xl shadow-xl transition-transform duration-500 group-hover:scale-[1.02]"
-                  imageSrc={dbUser?.photoURL}
-                  fallBackText={dbUser?.name}
+                  imageSrc={dbUser?.photoURL ?? undefined}
+                  fallBackText={dbUser?.name ?? undefined}
                 />
               </div>
             </div>
@@ -350,18 +350,20 @@ const Profile = () => {
                 </div>
               </div>
 
-              {dbUser?.bio && (
+              {typeof dbUser?.bio === "string" && dbUser.bio && (
                 <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed mx-auto md:mx-0">
-                  {dbUser?.bio}
+                  {dbUser.bio}
                 </p>
               )}
 
-              <div className="mt-6 flex items-center justify-center md:justify-start gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/5 w-fit px-4 py-2 rounded-2xl mx-auto md:mx-0">
-                <TfiWrite className="w-4 h-4" />
-                <span>
-                  Joined {dayjs(new Date(dbUser?.createdAt)).format("MMM DD, YYYY")}
-                </span>
-              </div>
+              {dbUser?.createdAt && (
+                <div className="mt-6 flex items-center justify-center md:justify-start gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/5 w-fit px-4 py-2 rounded-2xl mx-auto md:mx-0">
+                  <TfiWrite className="w-4 h-4" />
+                  <span>
+                    Joined {dayjs(new Date(dbUser.createdAt)).format("MMM DD, YYYY")}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -44,7 +44,7 @@ class ErrorBoundary extends Component<Props, State> {
               onClick={() => window.location.reload()}
               className="w-full justify-center"
             />
-            {process.env.NODE_ENV === "development" && this.state.error && (
+            {import.meta.env.DEV && this.state.error && (
               <div className="mt-8 p-4 bg-red-50 dark:bg-red-950/20 rounded-xl text-left w-full overflow-auto text-xs text-red-600 dark:text-red-400 font-mono">
                 {this.state.error.toString()}
               </div>

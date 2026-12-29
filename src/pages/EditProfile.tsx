@@ -18,7 +18,7 @@ const EditProfile = () => {
   // Name of the user to be stored in DB
   const [name, setName] = useState("");
   // Profile image of user
-  const [image, setImage] = useState();
+  const [image, setImage] = useState<File | string | undefined>(undefined);
   // Username to be stored in DB
   const [username, setUsername] = useState("");
   // To disable button
@@ -43,9 +43,9 @@ const EditProfile = () => {
   // To set default values.
   useEffect(() => {
     if (dbUser) {
-      setName(dbUser?.name);
-      setImage(dbUser?.photoURL);
-      setUsername(dbUser?.username);
+      setName(dbUser?.name ?? "");
+      setImage(dbUser?.photoURL ?? undefined);
+      setUsername(dbUser?.username ?? "");
     }
   }, [dbUser]);
 
@@ -123,7 +123,9 @@ const EditProfile = () => {
 
             // Append the new user object in formdata
             formData.append("updatedUser", JSON.stringify(obj));
-            formData.append("userId", dbUser?.id);
+            if (dbUser?.id) {
+              formData.append("userId", dbUser.id);
+            }
 
             // Add user in DB
             axiosInstance
@@ -170,7 +172,9 @@ const EditProfile = () => {
 
       // Append the new user object in formdata
       formData.append("updatedUser", JSON.stringify(obj));
-      formData.append("userId", dbUser?.id);
+      if (dbUser?.id) {
+        formData.append("userId", dbUser.id);
+      }
 
       // Add user in DB
       axiosInstance
@@ -193,18 +197,16 @@ const EditProfile = () => {
   };
 
   const handlePasswordReset = async () => {
+    if (!dbUser?.email) return;
     const auth = getAuth();
     try {
-      await sendPasswordResetEmail(auth, dbUser?.email); // Replace with your Firebase auth instance & user’s email
+      await sendPasswordResetEmail(auth, dbUser.email);
       toast("Password reset email sent!");
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong!");
-      // Maybe show error message too
     }
   };
-
-  console.log(dbUser);
 
   return (
     <>

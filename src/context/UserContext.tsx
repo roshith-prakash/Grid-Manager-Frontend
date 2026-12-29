@@ -8,24 +8,17 @@ import {
 import { useAuth } from "./AuthContext";
 import { axiosInstance } from "../utils/axiosInstance";
 import { useQuery } from "@tanstack/react-query";
+import { DbUser } from "../types/models";
 
-// Define User Type
-type UserType = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any; // Allow additional properties
-};
-
-// Define Context Type
 type DbUserContextType = {
-  dbUser: UserType | null;
-  setDbUser: React.Dispatch<React.SetStateAction<UserType | null>>;
+  dbUser: DbUser | null;
+  setDbUser: React.Dispatch<React.SetStateAction<DbUser | null>>;
   fetchUser: () => void;
+  isLoading: boolean;
 };
 
-// Creating Context with a default null value
 const UserContext = createContext<DbUserContextType | null>(null);
 
-// Hook to consume the context
 // eslint-disable-next-line react-refresh/only-export-components
 export function useDBUser() {
   const context = useContext(UserContext);
@@ -35,41 +28,42 @@ export function useDBUser() {
   return context;
 }
 
-// UserProvider Component
 export function UserProvider({ children }: { children: ReactNode }) {
-  const [dbUser, setDbUser] = useState<UserType | null>(null);
+  const [dbUser, setDbUser] = useState<DbUser | null>(null);
   const { currentUser } = useAuth();
 
-  // Fetch current user information from database - UseQuery Method
-  const { data, refetch: fetchUser } = useQuery({
-    queryKey: ["dbUser", currentUser?.email], // Use user email for efficiency
+  const {
+    data,
+    isLoading,
+    refetch: fetchUser,
+  } = useQuery({
+    queryKey: ["dbUser", currentUser?.uid],
     queryFn: async () => {
-      return axiosInstance.post("/user/get-current-user", {
-        user: currentUser,
-      });
+      return axiosInstance.post("/user/get-current-user");
     },
     refetchInterval: 300 * 1000,
     enabled: !!currentUser,
+    retry: false,
   });
 
-  // Set the state value
   useEffect(() => {
+    if (!currentUser) {
+      setDbUser(null);
+      return;
+    }
     if (data?.data?.user) {
-      setDbUser(data?.data?.user);
-    } else {
+      setDbUser(data.data.user as DbUser);
+    } else if (!isLoading) {
       setDbUser(null);
     }
-  }, [currentUser?.email, data]);
+  }, [currentUser, data, isLoading]);
 
-  // Value object to be passed in context
   const value: DbUserContextType = {
     dbUser,
     setDbUser,
     fetchUser,
+    isLoading: Boolean(currentUser) && isLoading,
   };
 
-  return (
-    // Context Provider
-    <UserContext.Provider value={value}>{children}</UserContext.Provider>
-  );
+  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
 }

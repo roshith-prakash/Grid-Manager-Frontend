@@ -54,6 +54,7 @@ const League = () => {
         userId: dbUser?.id,
       });
     },
+    enabled: !!dbUser?.id,
   });
 
   // Fetch league data from server.
@@ -70,6 +71,7 @@ const League = () => {
         leagueId: leagueId,
       });
     },
+    enabled: !!dbUser?.id && !!leagueId,
   });
 
   // Fetching all teams in the league

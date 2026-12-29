@@ -7,23 +7,15 @@ import {
 } from "react";
 import { axiosInstance } from "../utils/axiosInstance";
 import { useQuery } from "@tanstack/react-query";
+import { NextRace } from "../types/models";
 
-// Define User Type
-type NextRaceType = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any; // Allow additional properties
-};
-
-// Define Context Type
 type NextRaceContextType = {
-  nextRace: NextRaceType | null;
-  setNextRace: React.Dispatch<React.SetStateAction<NextRaceType | null>>;
+  nextRace: NextRace | null;
+  setNextRace: React.Dispatch<React.SetStateAction<NextRace | null>>;
 };
 
-// Creating Context with a default null value
 const NextRaceContext = createContext<NextRaceContextType | null>(null);
 
-// Hook to consume the context
 // eslint-disable-next-line react-refresh/only-export-components
 export function useGetNextRace() {
   const context = useContext(NextRaceContext);
@@ -33,36 +25,27 @@ export function useGetNextRace() {
   return context;
 }
 
-// UserProvider Component
 export function NextRaceProvider({ children }: { children: ReactNode }) {
-  const [nextRace, setNextRace] = useState<NextRaceType | null>(null);
+  const [nextRace, setNextRace] = useState<NextRace | null>(null);
 
-  // Fetch current user information from database - UseQuery Method
   const { data } = useQuery({
-    queryKey: ["nextRace"], // Use user ID for efficiency
+    queryKey: ["nextRace"],
     queryFn: async () => {
       return axiosInstance.get("/next-race");
     },
-    staleTime: 60 * 1000 * 60 * 24,
+    staleTime: 60 * 1000 * 60 * 12,
   });
 
-  // Set the state value
   useEffect(() => {
-    if (data?.data?.nextRace) {
-      setNextRace(data?.data?.nextRace);
-    } else {
-      setNextRace(null);
-    }
+    setNextRace((data?.data?.nextRace as NextRace) ?? null);
   }, [data]);
 
-  // Value object to be passed in context
   const value: NextRaceContextType = {
     nextRace,
     setNextRace,
   };
 
   return (
-    // Context Provider
     <NextRaceContext.Provider value={value}>
       {children}
     </NextRaceContext.Provider>

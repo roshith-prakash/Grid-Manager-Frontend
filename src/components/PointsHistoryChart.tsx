@@ -96,14 +96,23 @@ const buildChartData = (
 
 // ─── Custom Tooltip ───────────────────────────────────────────────────────────
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+interface CustomTooltipPayloadItem {
+  dataKey?: string;
+  value?: number;
+  payload?: ChartDataPoint;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: CustomTooltipPayloadItem[];
+}
+
+const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
   if (!active || !payload?.length) return null;
 
-  const perRace = payload.find((p: any) => p.dataKey === "pointsThisRound");
-  const cumulative = payload.find(
-    (p: any) => p.dataKey === "cumulativePoints"
-  );
-  const data = payload[0]?.payload as ChartDataPoint;
+  const perRace = payload.find((p) => p.dataKey === "pointsThisRound");
+  const cumulative = payload.find((p) => p.dataKey === "cumulativePoints");
+  const data = payload[0]?.payload;
 
   return (
     <div className="bg-white dark:bg-[#1e1e1e] border border-slate-200 dark:border-white/10 rounded-xl shadow-xl p-4 min-w-48">

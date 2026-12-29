@@ -82,7 +82,8 @@ const CreateTeamModal = ({
         userId: dbUser?.id,
       });
     },
-    staleTime: Infinity,
+    staleTime: 1000 * 60 * 10,
+    enabled: !!dbUser?.id,
   });
 
   // Querying Constructors
@@ -93,7 +94,8 @@ const CreateTeamModal = ({
         userId: dbUser?.id,
       });
     },
-    staleTime: Infinity,
+    staleTime: 1000 * 60 * 10,
+    enabled: !!dbUser?.id,
   });
 
   useEffect(() => {

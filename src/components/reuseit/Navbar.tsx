@@ -213,8 +213,8 @@ const Navbar = () => {
                   <Avatar
                     border
                     borderClassName="bg-gradient-to-br from-darkmodeCTA via-cta to-hovercta"
-                    imageSrc={dbUser?.photoURL}
-                    fallBackText={dbUser?.name}
+                    imageSrc={dbUser?.photoURL ?? undefined}
+                    fallBackText={dbUser?.name ?? undefined}
                   />
                 ) : (
                   <Avatar />
@@ -353,8 +353,8 @@ const Navbar = () => {
                 <Avatar
                   border
                   borderClassName="bg-gradient-to-br  from-[#ec8cff] to-cta"
-                  imageSrc={dbUser?.photoURL}
-                  fallBackText={dbUser?.name}
+                  imageSrc={dbUser?.photoURL ?? undefined}
+                  fallBackText={dbUser?.name ?? undefined}
                 />
               ) : (
                 <Avatar />
